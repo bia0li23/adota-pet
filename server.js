@@ -3,8 +3,40 @@ const express = require("express");
 const path = require("path");
 const db = require("./database.js");
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+const JWT_SECRET = process.env.JWT_SECRET || "chave-temporaria-adotapet";
 
 const app = express();
+
+
+function autenticarToken(req, res, next) {
+  const cabecalho = req.headers.authorization;
+
+  if (!cabecalho) {
+    return res.status(401).json({
+      erro: "Token de autenticação não informado."
+    });
+  }
+
+  const partes = cabecalho.split(" ");
+  const token = partes[1];
+
+  if (partes[0] !== "Bearer" || !token) {
+    return res.status(401).json({
+      erro: "Formato do token inválido."
+    });
+  }
+
+  try {
+    req.usuario = jwt.verify(token, JWT_SECRET);
+    next();
+  } catch (erro) {
+    return res.status(401).json({
+      erro: "Token inválido ou expirado."
+    });
+  }
+}
+
 const PORT = 3000;
 
 app.use(express.json());
@@ -37,7 +69,7 @@ if (total === 0) {
 }
 
 
- // Cadastrar usuário
+// Cadastrar usuário
 app.post("/api/usuarios", async (req, res) => {
   const { nome, email, senha } = req.body;
 
@@ -80,7 +112,7 @@ app.post("/api/usuarios", async (req, res) => {
 });
 
 
- // Fazer login
+// Fazer login
 app.post("/api/login", async (req, res) => {
   const { email, senha } = req.body;
 
@@ -114,8 +146,21 @@ app.post("/api/login", async (req, res) => {
     });
   }
 
+
+
+  const token = jwt.sign(
+    {
+      id: usuario.id,
+      email: usuario.email,
+      perfil: usuario.perfil
+    },
+    JWT_SECRET,
+    { expiresIn: "1h" }
+  );
+
   return res.status(200).json({
     mensagem: "Login realizado com sucesso!",
+    token,
     usuario: {
       id: usuario.id,
       nome: usuario.nome,
@@ -123,6 +168,7 @@ app.post("/api/login", async (req, res) => {
       perfil: usuario.perfil
     }
   });
+
 });
 
 
@@ -145,7 +191,7 @@ app.get("/api/animais", (req, res) => {
 });
 
 // Cadastrar um animal
-app.post("/api/animais", (req, res) => {
+app.post("/api/animais", autenticarToken, (req, res) => {
   const { nome, especie, idade, descricao } = req.body;
 
   if (
@@ -178,7 +224,7 @@ app.post("/api/animais", (req, res) => {
 
 
 /* Editar um animal */
-app.put("/api/animais/:id", (req, res) => {
+app.put("/api/animais/:id", autenticarToken, (req, res) => {
   const id = Number(req.params.id);
   const { nome, especie, idade, descricao } = req.body;
 
@@ -225,7 +271,7 @@ app.put("/api/animais/:id", (req, res) => {
 });
 
 /* Excluir um animal */
-app.delete("/api/animais/:id", (req, res) => {
+app.delete("/api/animais/:id", autenticarToken, (req, res) => {
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id) || id <= 0) {
