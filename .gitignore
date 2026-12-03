@@ -1,0 +1,5 @@
+node_modules/
+adotapet.db
+adotapet.db-shm
+adotapet.db-wal
+.env

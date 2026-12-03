@@ -1,0 +1,151 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f8f6f0;
+  color: #333;
+  line-height: 1.6;
+}
+
+header {
+  background-color: #43856b;
+  color: white;
+  text-align: center;
+  padding: 30px 20px;
+}
+
+header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+}
+
+main {
+  max-width: 1000px;
+  margin: 30px auto;
+  padding: 0 20px;
+}
+
+.apresentacao {
+  background-color: #e1f0e6;
+  text-align: center;
+  padding: 40px 20px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+}
+
+.apresentacao h2 {
+  color: #286348;
+  margin-bottom: 10px;
+}
+
+section h2 {
+  margin-bottom: 15px;
+}
+
+#lista-animais {
+  background-color: white;
+  border-radius: 12px;
+  padding: 25px;
+  text-align: center;
+  border: 1px solid #ddd;
+}
+
+footer {
+  background-color: #286348;
+  color: white;
+  text-align: center;
+  padding: 18px;
+  margin-top: 50px;
+}
+
+
+.cadastro {
+  background-color: white;
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+  border: 1px solid #ddd;
+}
+
+.cadastro h2 {
+  color: #286348;
+}
+
+#form-animal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#form-animal input,
+#form-animal select,
+#form-animal textarea {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font: inherit;
+}
+
+#form-animal textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+#form-animal button {
+  background-color: #43856b;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+#form-animal button:hover {
+  background-color: #286348;
+}
+
+.cartao-animal {
+  background-color: #e1f0e6;
+  padding: 18px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.cartao-animal h3 {
+  color: #286348;
+}
+
+
+.botoes-animal {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.botoes-animal button {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.botoes-animal button:first-child {
+  background-color: #43856b;
+}
+
+.botoes-animal button:last-child {
+  background-color: #c65353;
+}
+
+.botoes-animal button:hover {
+  opacity: 0.85;
+}
