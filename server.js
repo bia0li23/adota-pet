@@ -2,6 +2,7 @@
 const express = require("express");
 const path = require("path");
 const db = require("./database.js");
+const bcrypt = require("bcrypt");
 
 const app = express();
 const PORT = 3000;
@@ -34,6 +35,97 @@ if (total === 0) {
     "Curioso e pronto para ganhar uma família."
   );
 }
+
+
+ // Cadastrar usuário
+app.post("/api/usuarios", async (req, res) => {
+  const { nome, email, senha } = req.body;
+
+  if (
+    typeof nome !== "string" || !nome.trim() ||
+    typeof email !== "string" || !email.trim() ||
+    typeof senha !== "string" || senha.length < 6
+  ) {
+    return res.status(400).json({
+      erro: "Informe nome, e-mail e senha com pelo menos 6 caracteres."
+    });
+  }
+
+  try {
+    const senhaHash = await bcrypt.hash(senha, 10);
+
+    const resultado = db.prepare(`
+      INSERT INTO usuarios (nome, email, senha)
+      VALUES (?, ?, ?)
+    `).run(nome.trim(), email.trim().toLowerCase(), senhaHash);
+
+    return res.status(201).json({
+      id: resultado.lastInsertRowid,
+      nome: nome.trim(),
+      email: email.trim().toLowerCase(),
+      perfil: "adotante"
+    });
+  } catch (erro) {
+    if (erro.code === "SQLITE_CONSTRAINT_UNIQUE") {
+      return res.status(409).json({
+        erro: "Este e-mail já está cadastrado."
+      });
+    }
+
+    console.error(erro);
+    return res.status(500).json({
+      erro: "Erro ao cadastrar usuário."
+    });
+  }
+});
+
+
+ // Fazer login
+app.post("/api/login", async (req, res) => {
+  const { email, senha } = req.body;
+
+  if (
+    typeof email !== "string" || !email.trim() ||
+    typeof senha !== "string" || !senha
+  ) {
+    return res.status(400).json({
+      erro: "Informe o e-mail e a senha."
+    });
+  }
+
+  const usuario = db.prepare(
+    "SELECT * FROM usuarios WHERE email = ?"
+  ).get(email.trim().toLowerCase());
+
+  if (!usuario) {
+    return res.status(401).json({
+      erro: "E-mail ou senha incorretos."
+    });
+  }
+
+  const senhaCorreta = await bcrypt.compare(
+    senha,
+    usuario.senha
+  );
+
+  if (!senhaCorreta) {
+    return res.status(401).json({
+      erro: "E-mail ou senha incorretos."
+    });
+  }
+
+  return res.status(200).json({
+    mensagem: "Login realizado com sucesso!",
+    usuario: {
+      id: usuario.id,
+      nome: usuario.nome,
+      email: usuario.email,
+      perfil: usuario.perfil
+    }
+  });
+});
+
+
 
 // Teste da API
 app.get("/api/health", (req, res) => {
