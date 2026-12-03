@@ -295,6 +295,11 @@ app.delete("/api/animais/:id", autenticarToken, (req, res) => {
 
 
 // Iniciar o servidor
-app.listen(PORT, () => {
-  console.log(`AdotaPet rodando em http://localhost:${PORT}`);
-});
+
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`AdotaPet rodando em http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
