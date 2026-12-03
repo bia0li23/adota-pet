@@ -49,7 +49,11 @@ async function carregarAnimais() {
 
                 try {
                     const resposta = await fetch(`/api/animais/${animal.id}`, {
-                        method: "DELETE"
+                        method: "DELETE",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + localStorage.getItem("tokenAdotaPet")
+                        },
                     });
 
                     if (resposta.status === 204) {
@@ -91,7 +95,8 @@ async function carregarAnimais() {
                     const resposta = await fetch(`/api/animais/${animal.id}`, {
                         method: "PUT",
                         headers: {
-                            "Content-Type": "application/json"
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + localStorage.getItem("tokenAdotaPet")
                         },
                         body: JSON.stringify(dadosAtualizados)
                     });
@@ -146,7 +151,8 @@ formulario.addEventListener("submit", async (evento) => {
         const resposta = await fetch("/api/animais", {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + localStorage.getItem("tokenAdotaPet")
             },
             body: JSON.stringify(novoAnimal)
         });
@@ -166,3 +172,42 @@ formulario.addEventListener("submit", async (evento) => {
         console.error(erro);
     }
 });
+
+
+const formularioLogin = document.getElementById("form-login");
+
+if (formularioLogin) {
+    formularioLogin.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+
+        const email = document.getElementById("email-login").value;
+        const senha = document.getElementById("senha-login").value;
+        const mensagem = document.getElementById("mensagem-login");
+
+        try {
+            const resposta = await fetch("/api/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ email, senha })
+            });
+
+            const dados = await resposta.json();
+
+            if (!resposta.ok) {
+                mensagem.textContent = dados.erro || "Erro ao fazer login.";
+                return;
+            }
+
+            localStorage.setItem("tokenAdotaPet", dados.token);
+
+            mensagem.textContent =
+                "Login realizado com sucesso! Bem-vindo, " + dados.usuario.nome + "!";
+
+            formularioLogin.reset();
+        } catch (erro) {
+            mensagem.textContent = "Não foi possível conectar ao servidor.";
+        }
+    });
+}
